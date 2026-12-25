@@ -1,0 +1,6 @@
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/xdr-logs/xdr_events.json</location>
+  </localfile>
+</ossec_config>

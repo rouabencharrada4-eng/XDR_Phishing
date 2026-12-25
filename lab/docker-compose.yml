@@ -1,4 +1,13 @@
+
 services:
+  wazuh:
+    image: wazuh/wazuh-manager:4.14.1
+    container_name: xdr-wazuh
+    hostname: xdr-wazuh
+    volumes:
+      - ./logs:/xdr-logs
+      - ./wazuh/config:/xdr-config:ro
+
   dvwa:
     image: vulnerables/web-dvwa
     container_name: lab-dvwa
@@ -21,7 +30,7 @@ services:
 networks:
   labnet:
     driver: bridge
-    internal: true        # no access to the internet or your real network
+    internal: true
     ipam:
       config:
         - subnet: 172.30.0.0/24
