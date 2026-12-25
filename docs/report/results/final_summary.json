@@ -1,0 +1,37 @@
+{
+  "final_model": "XGBoost",
+  "threshold": 0.15305010974407196,
+  "test_pages": 2311,
+  "final_test": {
+    "accuracy": 0.937256598874946,
+    "precision": 0.887459807073955,
+    "recall": 0.9539170506912442,
+    "f1": 0.9194891726818434,
+    "false_positive_rate": 0.07276507276507277,
+    "roc_auc": 0.9872369711079388,
+    "missed": 40,
+    "false_alarms": 105,
+    "tp": 828,
+    "tn": 1338
+  },
+  "detection_time": {
+    "pages": 300,
+    "median_ms": 125.41229999624193,
+    "p95_ms": 836.1885349731895,
+    "max_ms": 4508.999999961816,
+    "score_mismatch_vs_dataset_features": 0
+  },
+  "near_duplicates_in_test": 444,
+  "without_near_duplicates": {
+    "accuracy": 0.9255490091055169,
+    "precision": 0.8319327731092437,
+    "recall": 0.9269662921348315,
+    "f1": 0.8768821966341895,
+    "false_positive_rate": 0.07501875468867217,
+    "roc_auc": 0.9808308818777728,
+    "missed": 39,
+    "false_alarms": 100,
+    "tp": 495,
+    "tn": 1233
+  }
+}

@@ -1,0 +1,6 @@
+brand,train pages removed,test pages,"recall, brand seen in training","recall, brand never seen"
+Microsoft / Office / Outlook,134,35,1.0,1.0
+PayPal,106,24,0.9583,0.9583
+Netflix,85,13,0.9231,0.9231
+AT&T,40,14,1.0,1.0
+Facebook / Instagram,134,31,1.0,1.0
