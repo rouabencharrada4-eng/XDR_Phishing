@@ -1,6 +1,6 @@
 """Copy the detector's events to a JSON-lines file that Wazuh reads.
 
-    python src/integrations/wazuh_export.py
+    python src/integration/wazuh_export.py
 """
 import json
 import time
@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 
 API = "http://127.0.0.1:8000"
-LOG_DIR = Path(__file__).resolve().parents[2] / "lab" / "wazuh" / "logs"
+LOG_DIR = Path(__file__).resolve().parents[2] / "lab" / "logs"
 LOG_FILE = LOG_DIR / "xdr_events.json"
 STATE_FILE = LOG_DIR / "last_id.txt"
 
