@@ -90,3 +90,13 @@ def test_admin_key_and_foreign_host(client, monkeypatch):
     assert client.post("/whitelist", json={"domain": "a.test"}).status_code == 401
     assert client.post("/whitelist", json={"domain": "a.test"}, headers={"X-API-Key": "k-test"}).status_code == 200
     assert client.get("/health", headers={"host": "attacker.example"}).status_code == 400
+
+
+def test_well_known_sites_are_not_blocked_but_subdomains_are_not_trusted(client):
+    def action(url):
+        return client.post("/analyze", json={"html": LOGIN, "url": url}).json()["action"]
+
+    assert action("https://www.google.com/") == "log"
+    for url in ("https://sites.google.com/view/x", "http://google.com.evil.example.test/",
+                "http://google.com@evil2.example.test/"):
+        assert action(url) != "log", url

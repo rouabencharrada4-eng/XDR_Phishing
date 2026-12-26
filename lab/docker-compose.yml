@@ -6,7 +6,9 @@ services:
     hostname: xdr-wazuh
     volumes:
       - ./logs:/xdr-logs
-      - ./wazuh/config:/xdr-config:ro
+      - ./wazuh/config/local_rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml:ro
+      - ./wazuh/config/localfile.xml:/xdr-config/localfile.xml:ro
+      - ./wazuh/add-localfile.sh:/etc/cont-init.d/1-xdr-localfile:ro
 
   dvwa:
     image: vulnerables/web-dvwa

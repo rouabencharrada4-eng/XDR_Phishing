@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from src.api.analyzer import Analyzer
 from src.api.store import Store, domain_of
-from src.decision.engine import decide, is_small_page, load_policy
+from src.decision.engine import decide, is_small_page, is_trusted, load_policy, load_trusted
 from src.models.phishing import MODEL_PATH, PROCESSED
 
 MAX_HTML_CHARS = 8_000_000
@@ -56,6 +56,7 @@ def create_app(db_path=None, analysis_timeout: float = 10.0) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app):
         state["policy"] = load_policy()
+        state["trusted"] = load_trusted()
         state["model"] = joblib.load(MODEL_PATH)
         state["store"] = Store(db_path or os.environ.get("XDR_DB") or PROCESSED / "xdr.db")
         state["analyzer"] = Analyzer(analysis_timeout)
@@ -76,11 +77,14 @@ def create_app(db_path=None, analysis_timeout: float = 10.0) -> FastAPI:
         store, policy = state["store"], state["policy"]
         domain = domain_of(url)
         probability = result.get("probability")
+        trusted = is_trusted(domain, state["trusted"])
+        if trusted and store.unblock(domain):
+            store.log("unblock", domain, action="unblock", details=["well-known site"])
         decision = decide(
             policy, probability, has_url=domain is not None,
             small_page=probability is not None and is_small_page(result["page_bytes"], result["text_chars"]),
             whitelisted=store.is_whitelisted(domain), external_alerts=bool(alerts),
-            already_blocked=store.is_blocked(domain))
+            already_blocked=store.is_blocked(domain), trusted=trusted)
         if "error" in result:
             decision.reasons.append(result["error"])
         details = decision.reasons + [f"{a.source}: {a.signature}" for a in alerts]

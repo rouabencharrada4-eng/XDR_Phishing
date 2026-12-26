@@ -27,6 +27,7 @@ from src.models.phishing import MODEL_PATH, PROCESSED, load_data
 
 POLICY_PATH = PROCESSED / "policy.json"
 MAX_BENIGN_BLOCKED = 0.01
+TRUSTED_PATH = PROCESSED / "trusted_domains.txt"
 SMALL_PAGE_BYTES = 2000
 SMALL_PAGE_TEXT = 60
 
@@ -52,10 +53,25 @@ def is_small_page(page_bytes: float, text_chars: float) -> bool:
     return page_bytes < SMALL_PAGE_BYTES or text_chars < SMALL_PAGE_TEXT
 
 
+def load_trusted() -> frozenset[str]:
+    lines = TRUSTED_PATH.read_text(encoding="utf-8").splitlines()
+    return frozenset(s.strip().lower() for s in lines if s.strip() and not s.startswith("#"))
+
+
+def is_trusted(domain: str | None, trusted: frozenset[str]) -> bool:
+    """Exact host match, with or without "www."."""
+    return bool(domain) and domain.removeprefix("www.") in trusted
+
+
 def decide(policy: Policy, probability: float | None, *, has_url: bool, small_page: bool = False,
-           whitelisted: bool = False, external_alerts: bool = False, already_blocked: bool = False) -> Decision:
+           whitelisted: bool = False, external_alerts: bool = False, already_blocked: bool = False,
+           trusted: bool = False) -> Decision:
     if whitelisted:
         return Decision("low", "log", ["domain is on the whitelist"])
+    if trusted:
+        if external_alerts:
+            return Decision("medium", "alert", ["well-known site, but Suricata/Wazuh raised an alert"])
+        return Decision("low", "log", ["well-known site: the model's score is not used"])
     if already_blocked:
         return Decision("high", "block", ["domain is already on the blocklist"])
     if probability is None:

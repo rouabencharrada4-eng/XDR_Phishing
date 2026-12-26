@@ -30,7 +30,11 @@ def to_line(event: dict) -> str:
 
 
 def export_new_events(last_id: int) -> int:
-    events = httpx.get(f"{API}/events", params={"limit": 1000}, timeout=10).json()
+    response = httpx.get(f"{API}/events", params={"limit": 1000}, timeout=10)
+    response.raise_for_status()
+    events = response.json()
+    if events and max(e["id"] for e in events) < last_id:  # the database was recreated
+        last_id = 0
     new = sorted((e for e in events if e["id"] > last_id), key=lambda e: e["id"])
     if not new:
         return last_id

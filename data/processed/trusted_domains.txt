@@ -1,0 +1,21 @@
+# Exact host names only (plus "www.").
+# Never add sites.google.com, docs.google.com or other places where anyone can publish.
+google.com
+google.tn
+google.fr
+accounts.google.com
+youtube.com
+wikipedia.org
+en.wikipedia.org
+fr.wikipedia.org
+github.com
+python.org
+bbc.com
+microsoft.com
+login.microsoftonline.com
+login.live.com
+apple.com
+amazon.com
+linkedin.com
+facebook.com
+instagram.com
